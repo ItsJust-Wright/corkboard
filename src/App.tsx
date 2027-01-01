@@ -55,7 +55,7 @@ export default function App() {
           </div>
         </div>
       )}
-      <div className="absolute bottom-4 left-4 text-[10px] text-neutral-600">arrow keys to pan · click polaroids</div>
+      <div className="absolute bottom-4 left-4 text-[10px] text-neutral-600">arrow keys to pan · click polaroids · live from Grok</div>
     </div>
   )
 }
