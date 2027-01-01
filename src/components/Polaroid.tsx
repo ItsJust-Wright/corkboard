@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Polaroid as PolaroidType } from '../content'
 
 export function Polaroid({ p, onClick }: { p: PolaroidType; onClick: () => void }) {
