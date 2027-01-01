@@ -18,7 +18,6 @@ function Corkboard() {
         <boxGeometry args={[5.5, 3.8, 0.08]} />
         <meshStandardMaterial color="#8a6a4a" roughness={0.9} />
       </mesh>
-      {/* Frame */}
       <mesh position={[0, 0, 0.05]}>
         <boxGeometry args={[5.7, 4.0, 0.04]} />
         <meshStandardMaterial color="#3d2a20" />
@@ -27,7 +26,7 @@ function Corkboard() {
   )
 }
 
-function Polaroid({ x, y, rot, title }: { x: number; y: number; rot: number; title: string }) {
+function Polaroid({ x, y, rot }: { x: number; y: number; rot: number }) {
   return (
     <group position={[x, y, 0.12]} rotation={[0, 0, rot]}>
       <mesh castShadow>
@@ -56,7 +55,6 @@ export function Scene() {
           x={((i % 3) - 1) * 1.4}
           y={0.6 - Math.floor(i / 3) * 1.4}
           rot={(i - 2) * 0.08}
-          title={p.title}
         />
       ))}
       <ContactShadows opacity={0.4} scale={10} blur={2.5} far={4} />
