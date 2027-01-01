@@ -6,85 +6,81 @@ import { SignaturePad } from './components/SignaturePad'
 import { Polaroid } from './components/Polaroid'
 
 export default function App() {
-  const [cam, setCam] = useState({ x: 0, y: 0 })
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [showPad, setShowPad] = useState(false)
   const [selected, setSelected] = useState<typeof polaroids[0] | null>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const step = 60
-      if (e.key === 'ArrowLeft') setCam(c => ({ ...c, x: c.x + step }))
-      if (e.key === 'ArrowRight') setCam(c => ({ ...c, x: c.x - step }))
-      if (e.key === 'ArrowUp') setCam(c => ({ ...c, y: c.y + step }))
-      if (e.key === 'ArrowDown') setCam(c => ({ ...c, y: c.y - step }))
+      setOffset(o => {
+        let { x, y } = o
+        if (e.key === 'ArrowLeft') x = Math.min(x + step, 400)
+        if (e.key === 'ArrowRight') x = Math.max(x - step, -400)
+        if (e.key === 'ArrowUp') y = Math.min(y + step, 200)
+        if (e.key === 'ArrowDown') y = Math.max(y - step, -200)
+        return { x, y }
+      })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative bg-[#141210]">
-      {/* Large world / wall */}
+    <div className="h-screen w-screen overflow-hidden bg-black relative">
+      {/* Large wall that the viewport pans across */}
       <div
-        className="absolute"
+        className="absolute inset-0 transition-transform duration-100 ease-out"
         style={{
-          width: '160vw',
+          transform: `translate(${offset.x}px, ${offset.y}px)`,
+          width: '140vw',
           height: '140vh',
-          left: '50%',
-          top: '50%',
-          transform: `translate(calc(-50% + ${cam.x}px), calc(-50% + ${cam.y}px))`,
-          background: 'radial-gradient(ellipse at 40% 45%, #3a322c 0%, #1e1a16 50%, #0d0b09 100%)',
+          left: '-20vw',
+          top: '-20vh',
+          backgroundImage: 'url(https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2400&q=80)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          filter: 'contrast(1.05) saturate(0.9)'
         }}
       >
-        {/* Corkboard positioned on the wall */}
+        {/* Lighting overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40 pointer-events-none" />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(255,220,180,.12) 0%, transparent 50%)' }} />
+
+        {/* Corkboard mounted on the wall */}
         <div
-          className="cork absolute border-[16px] border-[#4a3428] rounded-sm"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[880px] h-[600px] border-[16px] border-[#3a2a1e] shadow-2xl"
           style={{
-            left: '28%',
-            top: '22%',
-            width: '48%',
-            height: '52%',
-            boxShadow: '0 30px 80px rgba(0,0,0,.55), inset 0 0 40px rgba(0,0,0,.2)',
+            backgroundColor: '#8a6a4a',
+            backgroundImage: 'radial-gradient(circle at 30% 40%, rgba(255,255,255,.06) 0%, transparent 40%), repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(0,0,0,.05) 1px, rgba(0,0,0,.05) 2px)',
+            boxShadow: '0 30px 80px rgba(0,0,0,.7), inset 0 0 40px rgba(0,0,0,.3)'
           }}
         >
           {polaroids.map(p => (
             <Polaroid key={p.id} p={p} onClick={() => setSelected(p)} />
           ))}
-        </div>
-
-        {/* Notebook hanging below board, open */}
-        <div className="absolute" style={{ left: '42%', top: '72%', width: 160 }}>
           <Notebook />
-        </div>
-
-        {/* Casio to the right of notebook */}
-        <div className="absolute" style={{ left: '56%', top: '74%' }}>
           <Casio />
-        </div>
-
-        {/* Pen hanging on the right */}
-        <div
-          className="absolute cursor-pointer"
-          style={{ left: '68%', top: '38%' }}
-          onClick={() => setShowPad(true)}
-        >
-          <div className="w-1.5 h-24 bg-gradient-to-b from-neutral-500 to-neutral-800 rounded-full mx-auto" />
-          <div className="w-3.5 h-3.5 rounded-full bg-red-700 mx-auto -mt-1 shadow" />
+          <div className="absolute bottom-8 right-12 cursor-pointer" onClick={() => setShowPad(true)}>
+            <div className="w-1.5 h-24 bg-stone-800 mx-auto rounded-full shadow" />
+            <div className="w-4 h-4 rounded-full bg-red-700 mx-auto -mt-1 shadow-lg" />
+          </div>
         </div>
       </div>
 
       {showPad && <SignaturePad onClose={() => setShowPad(false)} />}
       {selected && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-40" onClick={() => setSelected(null)}>
-          <div className="bg-[#f8f4ec] p-6 rounded shadow-2xl max-w-sm" onClick={e => e.stopPropagation()}>
-            <h2 className="text-lg font-medium mb-1">{selected.title}</h2>
-            <p className="text-sm text-neutral-500 mb-3">{selected.date}</p>
-            <div className="bg-neutral-300 aspect-[3/4] mb-3" />
-            <button onClick={() => setSelected(null)} className="mt-4 text-xs px-3 py-1 bg-neutral-900 text-white">Close</button>
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50" onClick={() => setSelected(null)}>
+          <div className="bg-[#f5f0e6] p-8 shadow-2xl max-w-md" onClick={e => e.stopPropagation()}>
+            <div className="text-xs text-orange-700 font-mono mb-2">{selected.date}</div>
+            <h2 className="text-xl font-serif mb-4">{selected.title}</h2>
+            <p className="text-stone-800 text-sm leading-relaxed">Details for {selected.title}.</p>
+            <button onClick={() => setSelected(null)} className="mt-6 text-sm text-stone-500">close</button>
           </div>
         </div>
       )}
-      <div className="absolute bottom-4 left-4 text-[10px] text-neutral-500 pointer-events-none">arrow keys to look around</div>
+
+      <div className="absolute bottom-4 left-4 text-[10px] text-white/50 font-mono">arrows to look around the wall</div>
     </div>
   )
 }
