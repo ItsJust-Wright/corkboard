@@ -20,4 +20,6 @@ Vite + React + TypeScript + Tailwind.
 
 ## Status
 
-Scaffold pushed. Building core components next.
+Scaffold pushed. Building core components next. Deploying to GitHub Pages.
+
+Live site: https://itsjust-wright.github.io/corkboard/
